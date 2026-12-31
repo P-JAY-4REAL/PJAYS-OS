@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIXEL OS v8.0</title>
+  <title>PJAYS OS v8.0</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -352,7 +352,7 @@
   <!-- Fake 8-bit News Widget -->
   <div id="newsWidget">
     <div id="newsHeader">
-      <span><span id="liveDot"></span>PIXEL NEWS</span>
+      <span><span id="liveDot"></span>ADHD NEWS</span>
       <span id="newsChannel">CH.08</span>
     </div>
     <div id="newsText">Tuning antenna...</div>
@@ -374,28 +374,29 @@
   <script>
     // --- 1. YOUR APPS ---
     const apps = [
-      { id: "notesify", name: "Notesify", icon: "📝", url: "./notesify/index.html" },
-      { id: "feelgood", name: "FeelGood", icon: "💛", url: "./feelgood/index.html" },
-      { id: "drive", name: "Drive Game", icon: "🚗", url: "./driving-game/index.html" }
+      { id: "notesify", name: "Notesify", icon: "📝", url: "./Notesify.html" },
+      { id: "feelgood", name: "FeelGood", icon: "💛", url: "./FeelGoodBoutYou.html" },
+      { id: "drive", name: "Siwy wiw driwving game", icon: "🚗", url: "./drive.html" }
     ];
 
     // --- 2. FAKE NEWS HEADLINES (add your own!) ---
     const fakeNews = [
-      "BREAKING: Local toaster achieves self-awareness, demands butter.",
-      "WEATHER: 80% chance of falling pixels. Bring a sturdy hat.",
-      "TECH: Someone finally untangled their headphones on the first try.",
-      "SPORTS: Turtle wins marathon after everyone else stopped for snacks.",
-      "SPACE: NASA confirms the Moon is still just hanging out up there.",
-      "GAMING: High score broken by a cat stepping on the spacebar.",
-      "ALERT: Friday has officially moved closer by approximately 1 day."
+      "BREAKING NEWS: Parker says he loves his family",
+      "WEATHER:100% chance of sky existing. Be prepared people.",
+      "BREAKING NEWS: POTATOES ARE YUMMY",
+      "SPORTS: BA force Wins again!",
+      "BREAKING NEWS: NASA has confirmed it- The sun is indeed hot.",
+      "BREAKING NEWS: You're probably not even reading this!",
+      "ALERT: Duolingo is outside your house"
     ];
 
     // --- 3. RANDOM OS NOTIFICATIONS ---
     const randomAlerts = [
-      "System check: Everything looks extra pixelated today.",
-      "Tip: Hit NEXT on PIXEL NEWS for another headline.",
-      "Memory status: 64 KB RAM running at 100% vibes.",
-      "Reminder: Drink some water, player one!"
+      "System check: There is 100% malware in your house. It's named, CHILDREN.EXE. Scary, right?",
+      "Tip: touch grass.",
+      "Memory status: Goldfish level. Wait, what was I talking about again?",
+      "Reminder: I love you! - Parker",
+      "reminder: FEED YOUR KIDS"
     ];
 
     const desktop = document.getElementById("desktop");
@@ -444,7 +445,7 @@
     document.getElementById("nextNewsBtn").addEventListener("click", () => showNextNews(true));
     document.getElementById("pingBtn").addEventListener("click", () => {
       const msg = randomAlerts[Math.floor(Math.random() * randomAlerts.length)];
-      showNotification("PIXEL OS", msg);
+      showNotification("PJAYS OS", msg);
     });
 
     // Show first headline immediately, rotate every 10s
@@ -452,7 +453,7 @@
     setInterval(() => showNextNews(false), 10000);
 
     // Boot notification + occasional random OS ping
-    setTimeout(() => showNotification("BOOT OK", "Welcome to PIXEL OS v8.0!"), 600);
+    setTimeout(() => showNotification("BOOT OK", "Welcome to PJAYS OS v8.0!"), 600);
     setInterval(() => {
       const msg = randomAlerts[Math.floor(Math.random() * randomAlerts.length)];
       showNotification("SYSTEM", msg);

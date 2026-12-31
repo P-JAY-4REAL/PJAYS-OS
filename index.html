@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL OS v8.0</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120c2b;
+      --bg-grid: rgba(0, 255, 204, 0.08);
+      --neon: #00ffcc;
+      --pink: #ff4fa3;
+      --yellow: #ffe600;
+      --win-bg: #1e1640;
+      --win-border: #ffffff;
+      --shadow: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      color: #fff;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(var(--bg-grid) 2px, transparent 2px),
+        linear-gradient(90deg, var(--bg-grid) 2px, transparent 2px);
+      background-size: 32px 32px;
+      image-rendering: pixelated;
+    }
+
+    /* Subtle CRT scanline overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      z-index: 99999;
+    }
+
+    /* Desktop */
+    #desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 52px);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 18px;
+    }
+
+    /* Retro 8-bit icons */
+    .icon {
+      width: 104px;
+      text-align: center;
+      cursor: pointer;
+      padding: 10px 6px;
+      border: 3px solid transparent;
+      background: rgba(18, 12, 43, 0.45);
+    }
+    .icon:hover, .icon:active {
+      border: 3px solid var(--neon);
+      background: rgba(0, 255, 204, 0.16);
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+    .icon .emoji {
+      font-size: 34px;
+      display: block;
+      margin-bottom: 10px;
+      filter: drop-shadow(3px 3px 0 #000);
+    }
+    .icon span {
+      font-size: 9px;
+      line-height: 1.4;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    /* News Widget (top-right) */
+    #newsWidget {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: #191036;
+      border: 4px solid var(--yellow);
+      box-shadow: 6px 6px 0 var(--shadow);
+      z-index: 5;
+      padding: 10px;
+    }
+    #newsHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: var(--yellow);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 3px dashed var(--yellow);
+    }
+    #liveDot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--pink);
+      margin-right: 6px;
+      animation: blink 1s steps(1) infinite;
+    }
+    #newsText {
+      font-size: 9px;
+      line-height: 1.65;
+      min-height: 46px;
+      color: #fff;
+    }
+    #newsActions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .pixel-btn {
+      font-family: inherit;
+      font-size: 8px;
+      padding: 6px 8px;
+      background: var(--neon);
+      color: #000;
+      border: 3px solid #fff;
+      box-shadow: 3px 3px 0 #000;
+      cursor: pointer;
+    }
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000;
+    }
+    .pixel-btn.pink {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* App Windows */
+    .window {
+      position: absolute;
+      width: 720px;
+      height: 460px;
+      max-width: 94vw;
+      max-height: 80vh;
+      background: var(--win-bg);
+      border: 4px solid var(--win-border);
+      box-shadow: 8px 8px 0 var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      resize: both;
+    }
+    .titlebar {
+      background: linear-gradient(90deg, #ff4fa3, #6d3bff);
+      border-bottom: 4px solid var(--win-border);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: grab;
+      font-size: 10px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .titlebar:active { cursor: grabbing; }
+
+    .win-btns { display: flex; gap: 4px; }
+    .win-btns button {
+      font-family: inherit;
+      font-size: 9px;
+      background: var(--yellow);
+      border: 3px solid #000;
+      color: #000;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .win-btns button.close {
+      background: #ff3855;
+      color: #fff;
+    }
+    .window iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* Notifications */
+    #notifContainer {
+      position: fixed;
+      bottom: 66px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20000;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      background: #0d0821;
+      border: 4px solid var(--neon);
+      box-shadow: 6px 6px 0 #000;
+      padding: 10px;
+      font-size: 8px;
+      line-height: 1.6;
+      animation: slideIn 0.2s steps(4);
+    }
+    .toast-title {
+      color: var(--neon);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toast-close {
+      cursor: pointer;
+      color: var(--pink);
+      font-size: 10px;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Taskbar */
+    #taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: #0b071a;
+      border-top: 4px solid var(--neon);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 9999;
+    }
+    #startBtn {
+      font-family: inherit;
+      font-size: 10px;
+      background: var(--pink);
+      color: #fff;
+      border: 3px solid #fff;
+      box-shadow: 3px 3px 0 #000;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #taskbarApps {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      overflow-x: auto;
+    }
+    .task-btn {
+      font-family: inherit;
+      font-size: 8px;
+      background: #271b52;
+      color: #fff;
+      border: 3px solid var(--neon);
+      padding: 7px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #clock {
+      font-size: 9px;
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    /* Start Menu */
+    #startMenu {
+      position: fixed;
+      bottom: 56px;
+      left: 10px;
+      width: 240px;
+      background: #191036;
+      border: 4px solid #fff;
+      box-shadow: 6px 6px 0 #000;
+      display: none;
+      flex-direction: column;
+      padding: 8px;
+      gap: 6px;
+      z-index: 10000;
+    }
+    #startMenu button {
+      font-family: inherit;
+      font-size: 9px;
+      background: #271b52;
+      border: 3px solid transparent;
+      color: #fff;
+      text-align: left;
+      padding: 10px;
+      cursor: pointer;
+    }
+    #startMenu button:hover {
+      border-color: var(--yellow);
+      background: var(--pink);
+    }
+
+    /* Make widget tuck nicely on narrow phone screens */
+    @media (max-width: 640px) {
+      #newsWidget {
+        top: auto;
+        bottom: 62px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+      }
+      #desktop {
+        flex-direction: row;
+        align-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="desktop"></div>
+
+  <!-- Fake 8-bit News Widget -->
+  <div id="newsWidget">
+    <div id="newsHeader">
+      <span><span id="liveDot"></span>PIXEL NEWS</span>
+      <span id="newsChannel">CH.08</span>
+    </div>
+    <div id="newsText">Tuning antenna...</div>
+    <div id="newsActions">
+      <button class="pixel-btn" id="nextNewsBtn">NEXT</button>
+      <button class="pixel-btn pink" id="pingBtn">PING</button>
+    </div>
+  </div>
+
+  <div id="notifContainer"></div>
+  <div id="startMenu"></div>
+
+  <div id="taskbar">
+    <button id="startBtn">★ MENU</button>
+    <div id="taskbarApps"></div>
+    <div id="clock">00:00</div>
+  </div>
+
+  <script>
+    // --- 1. YOUR APPS ---
+    const apps = [
+      { id: "notesify", name: "Notesify", icon: "📝", url: "./notesify/index.html" },
+      { id: "feelgood", name: "FeelGood", icon: "💛", url: "./feelgood/index.html" },
+      { id: "drive", name: "Drive Game", icon: "🚗", url: "./driving-game/index.html" }
+    ];
+
+    // --- 2. FAKE NEWS HEADLINES (add your own!) ---
+    const fakeNews = [
+      "BREAKING: Local toaster achieves self-awareness, demands butter.",
+      "WEATHER: 80% chance of falling pixels. Bring a sturdy hat.",
+      "TECH: Someone finally untangled their headphones on the first try.",
+      "SPORTS: Turtle wins marathon after everyone else stopped for snacks.",
+      "SPACE: NASA confirms the Moon is still just hanging out up there.",
+      "GAMING: High score broken by a cat stepping on the spacebar.",
+      "ALERT: Friday has officially moved closer by approximately 1 day."
+    ];
+
+    // --- 3. RANDOM OS NOTIFICATIONS ---
+    const randomAlerts = [
+      "System check: Everything looks extra pixelated today.",
+      "Tip: Hit NEXT on PIXEL NEWS for another headline.",
+      "Memory status: 64 KB RAM running at 100% vibes.",
+      "Reminder: Drink some water, player one!"
+    ];
+
+    const desktop = document.getElementById("desktop");
+    const startMenu = document.getElementById("startMenu");
+    const taskbarApps = document.getElementById("taskbarApps");
+    const startBtn = document.getElementById("startBtn");
+    const newsText = document.getElementById("newsText");
+    const notifContainer = document.getElementById("notifContainer");
+    let topZ = 10;
+    let newsIndex = 0;
+
+    // --- NOTIFICATIONS SYSTEM ---
+    function showNotification(title, message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `
+        <div class="toast-title">
+          <span>[!] ${title}</span>
+          <span class="toast-close">X</span>
+        </div>
+        <div>${message}</div>
+      `;
+      toast.querySelector(".toast-close").addEventListener("click", () => toast.remove());
+      notifContainer.appendChild(toast);
+
+      // Keep at most 3 notifications stacked
+      while (notifContainer.children.length > 3) {
+        notifContainer.firstChild.remove();
+      }
+
+      // Auto-dismiss after 5 seconds
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 5000);
+    }
+
+    // --- NEWS WIDGET LOGIC ---
+    function showNextNews(popAlert = false) {
+      newsText.textContent = fakeNews[newsIndex];
+      if (popAlert) {
+        showNotification("NEWS FLASH", fakeNews[newsIndex]);
+      }
+      newsIndex = (newsIndex + 1) % fakeNews.length;
+    }
+
+    document.getElementById("nextNewsBtn").addEventListener("click", () => showNextNews(true));
+    document.getElementById("pingBtn").addEventListener("click", () => {
+      const msg = randomAlerts[Math.floor(Math.random() * randomAlerts.length)];
+      showNotification("PIXEL OS", msg);
+    });
+
+    // Show first headline immediately, rotate every 10s
+    showNextNews(false);
+    setInterval(() => showNextNews(false), 10000);
+
+    // Boot notification + occasional random OS ping
+    setTimeout(() => showNotification("BOOT OK", "Welcome to PIXEL OS v8.0!"), 600);
+    setInterval(() => {
+      const msg = randomAlerts[Math.floor(Math.random() * randomAlerts.length)];
+      showNotification("SYSTEM", msg);
+    }, 35000);
+
+    // --- BUILD DESKTOP ICONS & START MENU ---
+    apps.forEach((app) => {
+      const icon = document.createElement("div");
+      icon.className = "icon";
+      icon.innerHTML = `<span class="emoji">${app.icon}</span><span>${app.name}</span>`;
+      icon.addEventListener("click", () => openApp(app));
+      desktop.appendChild(icon);
+
+      const menuItem = document.createElement("button");
+      menuItem.textContent = `${app.icon} ${app.name}`;
+      menuItem.addEventListener("click", () => {
+        openApp(app);
+        startMenu.style.display = "none";
+      });
+      startMenu.appendChild(menuItem);
+    });
+
+    startBtn.addEventListener("click", () => {
+      startMenu.style.display = startMenu.style.display === "flex" ? "none" : "flex";
+    });
+
+    // --- WINDOWS ---
+    function openApp(app) {
+      let existing = document.getElementById(`win-${app.id}`);
+      if (existing) {
+        existing.style.display = "flex";
+        existing.style.zIndex = ++topZ;
+        showNotification("APP", `Switched to ${app.name}.`);
+        return;
+      }
+
+      const win = document.createElement("div");
+      win.className = "window";
+      win.id = `win-${app.id}`;
+      win.style.left = `${20 + Math.random() * 50}px`;
+      win.style.top = `${20 + Math.random() * 40}px`;
+      win.style.zIndex = ++topZ;
+
+      win.innerHTML = `
+        <div class="titlebar">
+          <span>${app.icon} ${app.name}</span>
+          <div class="win-btns">
+            <button class="min">_</button>
+            <button class="max">□</button>
+            <button class="close">X</button>
+          </div>
+        </div>
+        <iframe src="${app.url}" title="${app.name}"></iframe>
+      `;
+
+      desktop.appendChild(win);
+      showNotification("LAUNCHED", `Opened ${app.name}!`);
+
+      win.addEventListener("mousedown", () => (win.style.zIndex = ++topZ));
+      win.addEventListener("touchstart", () => (win.style.zIndex = ++topZ), { passive: true });
+
+      const taskBtn = document.createElement("button");
+      taskBtn.className = "task-btn";
+      taskBtn.textContent = `${app.icon} ${app.name}`;
+      taskBtn.addEventListener("click", () => {
+        win.style.display = "flex";
+        win.style.zIndex = ++topZ;
+      });
+      taskbarApps.appendChild(taskBtn);
+
+      win.querySelector(".min").addEventListener("click", () => (win.style.display = "none"));
+
+      let isMax = false;
+      win.querySelector(".max").addEventListener("click", () => {
+        if (!isMax) {
+          win.dataset.prev = `${win.style.left}|${win.style.top}|${win.style.width}|${win.style.height}`;
+          win.style.left = "0";
+          win.style.top = "0";
+          win.style.width = "100%";
+          win.style.height = "100%";
+          isMax = true;
+        } else {
+          const [l, t, w, h] = win.dataset.prev.split("|");
+          win.style.left = l; win.style.top = t; win.style.width = w; win.style.height = h;
+          isMax = false;
+        }
+      });
+
+      win.querySelector(".close").addEventListener("click", () => {
+        win.remove();
+        taskBtn.remove();
+      });
+
+      makeDraggable(win, win.querySelector(".titlebar"));
+    }
+
+    // Works with both mouse and iPhone touch!
+    function makeDraggable(win, handle) {
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const startDrag = (clientX, clientY) => {
+        dragging = true;
+        win.style.zIndex = ++topZ;
+        offsetX = clientX - win.offsetLeft;
+        offsetY = clientY - win.offsetTop;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        win.style.left = `${clientX - offsetX}px`;
+        win.style.top = `${Math.max(0, clientY - offsetY)}px`;
+      };
+
+      handle.addEventListener("mousedown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        startDrag(e.clientX, e.clientY);
+      });
+      document.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+      document.addEventListener("mouseup", () => (dragging = false));
+
+      handle.addEventListener("touchstart", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener("touchend", () => (dragging = false));
+    }
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "PJAYS OS v8.0",
+  "short_name": "PJayOS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#120c2b",
+  "theme_color": "#ff4fa3"
+}

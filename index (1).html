@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeelGoodBoutYou.com</title>
+  <link rel="icon" type="image/x-icon" href="./heart.png">
+  <style>
+    h1 { color: pink; background-color: purple; }
+    p { color: black; background-color: pink; }
+    body { background-color: red; padding: 20px; box-sizing: border-box; }
+    
+    @keyframes spinPerson {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+
+    .spinning-container {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1000px; 
+    }
+
+    .spinning-image {
+      width: 200px;
+      height: auto;
+      animation: spinPerson 5s linear infinite; 
+    }
+
+    img { max-width: 100%; height: auto; }
+
+    button {
+      width: 100%;
+      max-width: 400px;
+      padding: 15px;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      border: 3px solid transparent; /* Added for controller outline */
+      transition: all 0.1s ease;
+    }
+
+    /* THIS VISUALLY SHOWS WHICH BUTTON THE CONTROLLER IS SELECTED ON */
+    button.controller-focus {
+      border: 5px solid yellow !important;
+      transform: scale(1.05);
+      outline: none;
+    }
+
+    #mood-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+    }
+
+    #mood-options button {
+      width: auto;
+      background: none; 
+      border: 3px solid transparent; 
+      font-size: 2.5rem; 
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- THE MOOD MODAL -->
+<div id="mood-modal" style="display: flex; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center;">
+    <div style="background: pink; padding: 30px; border-radius: 25px; border: 8px solid purple; text-align: center; max-width: 90%;">
+        <h2 style="color: purple;">How are you feeling?</h2>
+        <div id="mood-options">
+            <!-- Added specific classes so our script knows these are the modal buttons -->
+            <button class="menu-btn" onclick="setMood('happy')">😆</button>
+            <button class="menu-btn" onclick="setMood('happy')">😃</button>
+            <button class="menu-btn" onclick="setMood('neutral')">😐</button>
+            <button class="menu-btn" onclick="setMood('sad')">😞</button>
+            <button class="menu-btn" onclick="setMood('sad')">😭</button>
+            <button class="menu-btn" onclick="setMood('mad')">😠</button>
+            <button class="menu-btn" onclick="setMood('mad')">😡</button>
+            <button class="menu-btn" onclick="setMood('stressed')">😓</button>
+            <button class="menu-btn" onclick="setMood('neutral')">🤷</button>
+        </div>
+    </div>
+</div>
+
+<h1>Feel Good Bout' You!</h1>
+<!-- Added class="menu-btn" to all main buttons -->
+<button class="menu-btn" onclick="pickRandomOption()">Press here to get a nice compliment!</button>
+<p>Compliment:</p>
+<p id="result">Generating (kind of) ...</p>
+<br><br>
+
+<button class="menu-btn" onclick="pickRandomAdvice()">Press here to get a some advice for when your down!</button>
+<p>Advice:</p>
+<p id="resultadvice">Generating (kind of) ...</p>
+<br><br>
+
+<button class="menu-btn" onclick="pickRandomMeme()">Press here for a SUPER funny meme!</button>
+<p>Your meme:</p>
+<img id="meme-display" src="" style="display:none; width:300px; height:auto; margin-top:10px;">
+<br><br><br><br>
+
+<header class="hero container">
+    <h1 class="neon-title">Here is an axolootl image!</h1>
+    <div class="spinning-container">
+        <img src="./Axolootl.jpeg" alt="Cute axolotl" class="spinning-image">
+    </div>
+    <p class="hero-sub">The world is better with you in it!</p>
+</header>
+
+<script src="picker.js"></script>
+<p>I also wanted to say some credits. I am not the best at coding, so I did look up how to do some of this. Thanks to google and it's AI search engine!</p>
+
+<!-- THE LOFI PLAYER -->
+<audio id="lofi-audio" loop>
+    <source src="./Lofi-beats.mp3" type="audio/mpeg">
+</audio>
+<button class="menu-btn" onclick="toggleMusic()" id="music-btn" style="background: purple; color: pink; border-radius: 10px; padding: 10px; border: 3px solid pink;">
+    🎵 Music is Off
+</button>
+
+<!-- NEW NINTENDO SWITCH CONTROLLER CODE -->
+<script>
+let activeIndex = 0;
+let buttonPressed = false;
+let axesMoved = false;
+
+// Gather buttons currently visible/available to navigate
+function getVisibleButtons() {
+    const modal = document.getElementById('mood-modal');
+    // If modal is open, only navigate modal buttons. Otherwise, navigate main layout buttons.
+    if (modal && modal.style.display !== 'none') {
+        return Array.from(document.querySelectorAll('#mood-options .menu-btn'));
+    }
+    return Array.from(document.querySelectorAll('body > .menu-btn'));
+}
+
+function updateSelection() {
+    const buttons = getVisibleButtons();
+    buttons.forEach((btn, index) => {
+        if (index === activeIndex) {
+            btn.classList.add('controller-focus');
+            btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            btn.classList.remove('controller-focus');
+        }
+    });
+}
+
+function controllerLoop() {
+    const gamepads = navigator.getGamepads();
+    const gp = gamepads[0] || gamepads[1] || gamepads[2] || gamepads[3]; // grab first connected pad
+
+    if (gp) {
+        const buttons = getVisibleButtons();
+        
+        // Reset index bounds if menu depth changes (like closing/opening modal)
+        if (activeIndex >= buttons.length) activeIndex = 0;
+
+        // --- BUTTON MAPPING FOR NINTENDO PRO CONTROLLER ---
+        // gp.buttons[0] is 'B' on Switch layout, gp.buttons[1] is 'A' 
+        // Standard Mapping treats the bottom face button as index 0.
+        const confirmPressed = gp.buttons[0].pressed || gp.buttons[1].pressed; 
+        
+        // D-pad tracking
+        const dpadUp = gp.buttons[12]?.pressed;
+        const dpadDown = gp.buttons[13]?.pressed;
+        const dpadLeft = gp.buttons[14]?.pressed;
+        const dpadRight = gp.buttons[15]?.pressed;
+
+        // Joystick tracking (Axis 1 is Left Stick Y, Axis 0 is Left Stick X)
+        const joystickUp = gp.axes[1] < -0.5;
+        const joystickDown = gp.axes[1] > 0.5;
+        const joystickLeft = gp.axes[0] < -0.5;
+        const joystickRight = gp.axes[0] > 0.5;
+
+        // Handle navigation actions (with debounce checks so it doesn't zoom infinitely)
+        if (!axesMoved) {
+            if (dpadDown || joystickDown || dpadRight || joystickRight) {
+                activeIndex = (activeIndex + 1) % buttons.length;
+                axesMoved = true;
+                updateSelection();
+            } else if (dpadUp || joystickUp || dpadLeft || joystickLeft) {
+                activeIndex = (activeIndex - 1 + buttons.length) % buttons.length;
+                axesMoved = true;
+                updateSelection();
+            }
+        }
+
+        // Reset movement lock once stick/dpad returns to neutral
+        if (!dpadUp && !dpadDown && !dpadLeft && !dpadRight && !joystickUp && !joystickDown && !joystickLeft && !joystickRight) {
+            axesMoved = false;
+        }
+
+        // Handle selection click
+        if (confirmPressed && !buttonPressed) {
+            buttonPressed = true;
+            if (buttons[activeIndex]) {
+                buttons[activeIndex].click();
+                // If they just closed the modal, reset selection index to 0 for the main screen
+                setTimeout(() => { activeIndex = 0; updateSelection(); }, 50);
+            }
+        }
+
+        if (!confirmPressed) {
+            buttonPressed = false;
+        }
+    }
+
+    requestAnimationFrame(controllerLoop);
+}
+
+// Listen for connection events
+window.addEventListener("gamepadconnected", (e) => {
+    console.log("Gamepad connected:", e.gamepad.id);
+    updateSelection();
+});
+
+// Start checking controller states
+  controllerLoop();
+</script>
+
+</body>
+</html>

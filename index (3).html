@@ -1,0 +1,72 @@
+<html>
+    <style>  
+          :root {
+            --green: #00ff41;
+            --pink: #ff00ff;
+            --bg-overlay: rgba(0, 0, 0, 0.7);
+            --glass: rgba(0, 255, 65, 0.05);
+        }
+                body {
+            /* THE BACKGROUND FIX */
+            background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), 
+                        url('BG.jpeg') no-repeat center center fixed !important;
+            background-size: cover !important;
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+               /* CONTAINERS */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 5%; }
+        .studio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 50px 0; }
+
+        /* THE GLASS CARDS */
+        .glass { 
+            background: rgba(0, 20, 0, 0.4); backdrop-filter: blur(10px); 
+            border: 1px solid rgba(0, 255, 65, 0.3); border-radius: 15px; 
+            padding: 30px; position: relative; transition: 0.3s ease;
+        }
+        .glass:hover { border-color: var(--green); transform: translateY(-8px); box-shadow: 0 0 30px rgba(0, 255, 65, 0.2); }
+                /* INPUTS & BUTTONS */
+        .pixel-input {
+            width: 100%; background: rgba(0,0,0,0.7); border: 1px solid var(--green); 
+            color: var(--green); padding: 10px; font-size: 0.6rem; outline: none; margin-top: 10px;
+        }
+        .btn-primary {
+            background: transparent; border: 2px solid var(--green); color: var(--green);
+            padding: 15px; width: 100%; font-size: 0.6rem; cursor: pointer; transition: 0.3s; margin-top: 15px;
+        }
+        .btn-primary:hover { background: var(--green); color: #000; box-shadow: 0 0 20px var(--green); }
+h2 {
+    color: green
+}
+        </style>
+    <body>
+        <div class="glass" style="border-color" var(--pink)>
+        <h1>Notesify!</h1>
+        <h2>Welcome to Notesify.com, A simple, yet smart, website that emails you your notes! <br> There are a lot of people that suffer having notes on one device, but not the other. Instead of doing all that BORING "log in on a new acount" and "confirm <u>again</u>" stuff, you can just put them here to upload!</h2>
+</div>
+<br>
+<br>
+       <div class="glass" style="border-color" var(--pink)>
+        <form action="https://formspree.io" method="POST" enctype="multipart/form-data">
+  <label>Your email:</label>
+  <br>
+  <input type="email" name="email">
+
+  <br>
+  <br>
+  
+  <label>Your message:</label>
+  <br>
+  <textarea name="message"></textarea>
+
+  <br>
+  <br>
+  
+  <button type="submit"><h2>click here to send</h2></button>
+</form>
+</div>
+    </body>
+</html>

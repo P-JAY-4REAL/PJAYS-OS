@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PJAYS OS v8.0</title>
   <link rel="manifest" href="manifest.json" />
+
+  <!-- iPhone Full-Screen App Settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PJAYS OS" />
+  <link rel="apple-touch-icon" href="heart.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
@@ -367,6 +374,7 @@
 
   <div id="taskbar">
     <button id="startBtn">★ MENU</button>
+    <button class="pixel-btn" id="installBtn">⬇ APP</button>
     <div id="taskbarApps"></div>
     <div id="clock">00:00</div>
   </div>
@@ -594,6 +602,14 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    // --- INSTALL AS IPHONE APP ACTION ---
+    document.getElementById("installBtn").addEventListener("click", () => {
+      showNotification(
+        "INSTALL APP",
+        "On iPhone Safari: tap Share (↑) at the bottom, then scroll down and tap 'Add to Home Screen'!"
+      );
+    });
   </script>
 </body>
 </html>
